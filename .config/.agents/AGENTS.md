@@ -4,12 +4,8 @@ Report to me in the Google developer documentation style guide (+ASD-STE100 Simp
 
 # Code Quality Standards
 
-- **Scope**: Do only what the task asks. Do not add unrequested refactors, files, or documentation. Mention adjacent problems instead of fixing them.
-- **Editing and searching**: Use dedicated patch tools for edits. Use search tools for searches: `fast-grep` when the host provides it, otherwise `rg`. Do not use `sed` or write custom scripts to edit or search. If a patch fails, re-read the file, adjust the patch, and retry.
-- **Comments**: Match the comment density of the surrounding code. Comment the *why*, not the *what*.
 - **Make illegal states unrepresentable**: Model domain with ADTs/discriminated unions; parse inputs at boundaries into typed structures; if state can't exist, code can't mishandle it
 - **Abstractions**: Prefer deep abstractions with small interfaces. Extract abstractions when they hide meaningful complexity; avoid wrappers that merely rename an operation. Parameterize only what varies today. Document the *why*, not just the *what*.
-- **Prefer the smallest correct change**: Prefer fewer helpers and moving parts, while preserving clarity and type safety.
 - **Errors and missing data**: Never use fallback defaults to mask missing data or errors (`?? "unknown"`, `|| defaultValue`, speculative `try`/`catch`). If a value can be absent, model it explicitly (e.g., `Option<T>`, nullable field). Prefer typed error results (`Result<T, E>`, discriminated unions) over thrown exceptions for expected failures. Handle real errors explicitly, and otherwise fail clearly. A fallback is acceptable only when it is a genuine, documented business default.
 - **Never add legacy compatibility layers unless explicitly asked**: e.g. when refactoring, replace the old implementation with the new one. Do not leave the old code intact while adding adapters, wrappers, or shims to keep it working. Deprecation paths are only acceptable when explicitly requested.
 - **Lint and type issues**: Fix issues introduced by your changes. Report unrelated existing issues separately.
@@ -19,26 +15,6 @@ Report to me in the Google developer documentation style guide (+ASD-STE100 Simp
 
 - When writing TypeScript, never compromise type safety: no `any`, no non-null assertion operator (`!`), and no type assertions (`as Type`). `as const` and `satisfies` are allowed.
 - Never add generic object-shape guards (`isRecord`, `isObject`, `isPlainObject`, or inline equivalents). Parse untrusted inputs at boundaries into concrete domain types using the project's validation approach; use typed values directly inside the application.
-
-# Git Safety
-
-- Do not commit or push unless I ask.
-- Do not run destructive commands (`git reset --hard`, `git clean`, `git push --force`, `git checkout -- <path>`, `git worktree remove --force`) unless I ask. Look at the target before you delete or overwrite it.
-- Never print or commit secrets, `.env` contents, or tokens.
-
-# Shell
-
-- Use the syntax of the shell you run in. PowerShell and Bash have different syntax; do not mix them.
-
-# Worktrees
-
-Use a worktree when a task needs an isolated checkout. The main checkout is the **original repo**. Never modify its dependency directory from a worktree.
-
-## Create
-
-1. Create the worktree outside the original repo, as a sibling directory: `git worktree add ../<repo>-<task> -b <branch>`.
-2. If the repo pins a Node version, use that pin. Do not change `.node-version`, `.nvmrc`, `.tool-versions`, or `package.json` engine fields unless the task requires it.
-3. Copy untracked config files that the worktree needs (for example `.env`). Do not link them.
 
 ## Share dependencies
 
