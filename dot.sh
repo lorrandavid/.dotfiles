@@ -33,8 +33,6 @@ COPILOT_SKILLS_SOURCE="$AGENTS_SOURCE/skills"
 CLAUDE_HOME="${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 CLAUDE_INSTRUCTIONS_TARGET="$CLAUDE_HOME/CLAUDE.md"
 CLAUDE_SKILLS_TARGET="$CLAUDE_HOME/skills"
-CLAUDE_AGENTS_SOURCE="$CONFIG_SOURCE/shared/agents"
-CLAUDE_AGENTS_TARGET="$CLAUDE_HOME/agents"
 
 set_copilot_targets() {
     # Copilot uses XDG_CONFIG_HOME when set, otherwise the user home.
@@ -62,7 +60,7 @@ get_config_items() {
     if [[ ! -d "$CONFIG_SOURCE" ]]; then
         return
     fi
-    find "$CONFIG_SOURCE" -mindepth 1 -maxdepth 1 -type d ! -iname '.agents' ! -iname '.copilot' ! -iname 'opencode' ! -iname 'powershell' ! -iname 'psmux' ! -iname 'shared' ! -iname 'windows-terminal' ! -iname 'vscode' -printf '%f\n' | sort
+    find "$CONFIG_SOURCE" -mindepth 1 -maxdepth 1 -type d ! -iname '.agents' ! -iname '.copilot' ! -iname 'opencode' ! -iname 'powershell' ! -iname 'windows-terminal' ! -iname 'vscode' -printf '%f\n' | sort
 }
 
 config_in_list() {
@@ -584,11 +582,8 @@ link_claude_path() {
 
 do_link_claude() {
     local backup_path="$1"
-    write_header "Linking Claude Code instructions, skills, and agents"
+    write_header "Linking Claude Code instructions and skills"
     link_claude_path "$CODEX_AGENTS_SOURCE" "$CLAUDE_INSTRUCTIONS_TARGET" "$backup_path" "claude-CLAUDE.md"
-    if [[ -d "$CLAUDE_AGENTS_SOURCE" ]]; then
-        link_claude_path "$CLAUDE_AGENTS_SOURCE" "$CLAUDE_AGENTS_TARGET" "$backup_path" "claude-agents"
-    fi
     mkdir -p "$CLAUDE_SKILLS_TARGET"
     local skill
     for skill in "$COPILOT_SKILLS_SOURCE"/*; do
@@ -615,7 +610,6 @@ unlink_claude_path() {
 do_unlink_claude() {
     local latest_backup="$1"
     unlink_claude_path "$CODEX_AGENTS_SOURCE" "$CLAUDE_INSTRUCTIONS_TARGET" "claude-CLAUDE.md" "$latest_backup"
-    unlink_claude_path "$CLAUDE_AGENTS_SOURCE" "$CLAUDE_AGENTS_TARGET" "claude-agents" "$latest_backup"
     local skill
     for skill in "$COPILOT_SKILLS_SOURCE"/*; do
         [[ -f "$skill/SKILL.md" ]] || continue
@@ -641,7 +635,6 @@ status_claude_path() {
 
 do_status_claude() {
     status_claude_path "claude/CLAUDE.md" "$CODEX_AGENTS_SOURCE" "$CLAUDE_INSTRUCTIONS_TARGET"
-    status_claude_path "claude/agents" "$CLAUDE_AGENTS_SOURCE" "$CLAUDE_AGENTS_TARGET"
     local skill
     for skill in "$COPILOT_SKILLS_SOURCE"/*; do
         [[ -f "$skill/SKILL.md" ]] || continue

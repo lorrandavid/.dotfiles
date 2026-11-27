@@ -46,8 +46,6 @@ $script:CopilotSkillsSource = Join-Path $script:AgentsSource "skills"
 $script:ClaudeHome = if ($env:CLAUDE_CONFIG_DIR) { $env:CLAUDE_CONFIG_DIR } else { Join-Path $env:USERPROFILE ".claude" }
 $script:ClaudeInstructionsTarget = Join-Path $script:ClaudeHome "CLAUDE.md"
 $script:ClaudeSkillsTarget = Join-Path $script:ClaudeHome "skills"
-$script:ClaudeAgentsSource = Join-Path $script:ConfigSource "shared\agents"
-$script:ClaudeAgentsTarget = Join-Path $script:ClaudeHome "agents"
 
 function Set-CopilotTargets {
     # Copilot uses XDG_CONFIG_HOME when set, otherwise the user home.
@@ -83,7 +81,7 @@ function Get-ConfigItems {
         return @()
     }
     Get-ChildItem -Path $script:ConfigSource -Directory -Force |
-        Where-Object { $_.Name -notin @('.agents', '.copilot', 'opencode', 'powershell', 'shared', 'vscode') } |
+        Where-Object { $_.Name -notin @('.agents', '.copilot', 'opencode', 'powershell', 'vscode') } |
         Select-Object -ExpandProperty Name
 }
 
@@ -680,12 +678,8 @@ function Invoke-LinkClaudePath {
 function Invoke-LinkClaude {
     param([string]$BackupPath)
 
-    Write-Header "Linking Claude Code instructions, skills, and agents"
+    Write-Header "Linking Claude Code instructions and skills"
     Invoke-LinkClaudePath -Source $script:CodexAgentsSource -Target $script:ClaudeInstructionsTarget -BackupPath $BackupPath -BackupName "claude-CLAUDE.md"
-
-    if (Test-Path -LiteralPath $script:ClaudeAgentsSource -PathType Container) {
-        Invoke-LinkClaudePath -Source $script:ClaudeAgentsSource -Target $script:ClaudeAgentsTarget -BackupPath $BackupPath -BackupName "claude-agents" -Directory
-    }
 
     if (-not (Test-Path -LiteralPath $script:ClaudeSkillsTarget)) {
         New-Item -ItemType Directory -Path $script:ClaudeSkillsTarget -Force -ErrorAction Stop | Out-Null
@@ -720,7 +714,6 @@ function Invoke-UnlinkClaude {
     param($LatestBackup)
 
     Invoke-UnlinkClaudePath -Source $script:CodexAgentsSource -Target $script:ClaudeInstructionsTarget -BackupName "claude-CLAUDE.md" -LatestBackup $LatestBackup
-    Invoke-UnlinkClaudePath -Source $script:ClaudeAgentsSource -Target $script:ClaudeAgentsTarget -BackupName "claude-agents" -LatestBackup $LatestBackup
     foreach ($skill in Get-ChildItem -LiteralPath $script:CopilotSkillsSource -Directory -Force) {
         $target = Join-Path $script:ClaudeSkillsTarget $skill.Name
         Invoke-UnlinkClaudePath -Source $skill.FullName -Target $target -BackupName "claude-skill-$($skill.Name)" -LatestBackup $LatestBackup
@@ -729,8 +722,7 @@ function Invoke-UnlinkClaude {
 
 function Invoke-StatusClaude {
     $entries = @(
-        @{ Name = "claude/CLAUDE.md"; Source = $script:CodexAgentsSource; Target = $script:ClaudeInstructionsTarget },
-        @{ Name = "claude/agents"; Source = $script:ClaudeAgentsSource; Target = $script:ClaudeAgentsTarget }
+        @{ Name = "claude/CLAUDE.md"; Source = $script:CodexAgentsSource; Target = $script:ClaudeInstructionsTarget }
     )
     foreach ($skill in Get-ChildItem -LiteralPath $script:CopilotSkillsSource -Directory -Force) {
         if (Test-Path -LiteralPath (Join-Path $skill.FullName "SKILL.md") -PathType Leaf) {
@@ -1029,7 +1021,7 @@ function Invoke-Doctor {
     }
 
     # Check common tools
-    $tools = @("git", "nvim", "code", "psmux")
+    $tools = @("git", "nvim", "code")
     foreach ($tool in $tools) {
         if (Get-Command $tool -ErrorAction SilentlyContinue) {
             Write-Success "$tool is installed"
@@ -1076,8 +1068,7 @@ function Invoke-Install {
 
     $tools = @(
         @{ Name = "wezterm"; WingetId = "wez.wezterm" },
-        @{ Name = "nvim"; WingetId = "Neovim.Neovim" },
-        @{ Name = "psmux"; WingetId = "marlocarlo.psmux" }
+        @{ Name = "nvim"; WingetId = "Neovim.Neovim" }
     )
 
     foreach ($tool in $tools) {
@@ -1130,8 +1121,6 @@ function Invoke-Setup {
     Write-Header "Running full setup (install + link)"
     Invoke-Install
     Invoke-Link
-    Write-Header "Installing psmux plugins"
-    & (Join-Path $script:DotfilesDir "scripts\install-psmux-plugins.ps1")
     Write-Header "Setup complete!"
 }
 
@@ -1151,7 +1140,7 @@ function Show-Help {
     doctor    Run diagnostics and check installation
     edit      Open dotfiles directory in editor
     setup     Install required tools and create symlinks
-    install   Install required tools (wezterm, nvim, psmux) via winget
+    install   Install required tools (wezterm, nvim) via winget
     update-skills  Update shared project skills
     help      Show this help message
 
