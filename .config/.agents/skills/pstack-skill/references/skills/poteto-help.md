@@ -24,12 +24,13 @@ The default answer is poteto-mode, which runs most of the others when its steps 
 |---|---|
 | Do any non-trivial task with rigor | poteto-mode |
 | Check that the agent understood their goal and the problem before it starts | in-your-own-words |
-| Aim a task higher before starting: more expert, more outcome-focused, not overspecified | sharpen |
+| Get a prompt rewritten deeper, not bigger, before sending it: what a top professional would add, their raw material and methods, and an outside check. It returns the prompt and doesn't do the task | sharpen |
 | Know how code works now, or where new code should live | how |
 | Know why code is shaped this way, or where a number came from | why |
 | Understand a change or subsystem, explained plainly | teach |
 | Catch up on their own recent work on a topic | recall |
 | Catch up on what changed in this chat since their last message, in plain words and small visuals, with every item waiting on them listed and decidable from the reply alone | ketchup |
+| Receber a atualização de ketchup em um vídeo curto legendado, com decisões pendentes em texto | [ketchup-video](ketchup-video.md) |
 | Know what a small diff could break outside itself | blast-radius |
 | Settle types and module shape before code that crosses a function boundary | architect |
 | Get several attempts at one brief, merged into the best one | arena |
@@ -44,6 +45,8 @@ The default answer is poteto-mode, which runs most of the others when its steps 
 | Give agents a scripted way to drive the app and prove behavior | create-verification-skill |
 | Bring a verification skill and its feature map back in line with the app | maintain-verification-skill |
 | Formally verify a race, invariant, or other property that tests rarely reach | create-formal-verification-skill |
+| Bring a formal verification back in line after the code it covers changed, and learn whether a failure is drift or a bug | maintain-formal-verification-skill |
+| Mostrar o comportamento ao usuário num diagrama Mermaid gerado de TLA+, com o caminho mais curto até cada estado que viola uma regra | statechart |
 | Vet a performance number before reporting or acting on it | benchmark-checklist |
 | Run a large or cross-cutting change, or one to review after stepping away | figure-it-out |
 | Keep a decision log during a run, and review it afterward | show-me-your-work |
@@ -60,7 +63,7 @@ Close calls:
 - `architect` implements right after it settles the design. Add "with checkpoint" to review the design before it writes code.
 - `interrogate` reviews the diff. `blast-radius` looks for breakage outside the diff and proves the one fact that makes the change safe.
 - `recall` rebuilds context across recent chats. `ketchup` covers only this chat since the user's last message. Resuming one specific chat or branch is the Session pickup playbook.
-- `figure-it-out` designs one rigorous run. The Orchestrate playbook runs a program that spans days and many PRs. The Autonomous run playbook drives one task to a finish condition.
+- `figure-it-out` designs one rigorous run, including a program that spans days and many PRs. The Autonomous run playbook drives one task to a finish condition.
 
 ## Playbooks and principles
 
@@ -70,7 +73,7 @@ Playbooks are step lists inside poteto-mode, not skills, so they have no slash c
 - "land the stack" runs Shipping.
 - "take over this branch" runs Session pickup.
 - "pause safely" runs Pause safely.
-- "full autopilot on this queue" runs Autopilot-full. "stack them, don't ship" runs Autopilot-stack.
+- "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
 - "run the eval playbook" runs Eval.
 
 Principles are one-rule skills that poteto-mode reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output."

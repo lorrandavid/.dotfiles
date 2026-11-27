@@ -2,6 +2,8 @@
 
 > Lauren Tan's rigorous engineering workflow — `poteto-mode` and the whole pstack stack — as **one self-contained skill**. No plugin marketplace, no Cursor required, no vendor lock-in. Drop the folder in any agent that reads skills.sh-format skills.
 
+**Version 1.8.** 22 playbooks, 31 procedures, and 24 engineering principles.
+
 Ported from [pstack](https://github.com/cursor/plugins/tree/main/pstack) by [Lauren Tan (@poteto)](https://x.com/poteto), informed by [open-pstack](https://github.com/ericlitman/open-pstack). MIT-licensed; all credit for the method is hers.
 
 ---
@@ -12,7 +14,7 @@ There is a growing sense that AI writes too much slop code. Throughput without q
 
 This skill turns a coding agent into a disciplined engineering team. It is not a model or a hosted service — it gives your agent engineering rules, step-by-step workflows, focused procedures, and small local tools. Give it a task in plain language and it will:
 
-- read the task and pick the workflow that fits (one of 23 playbooks);
+- read the task and pick the workflow that fits (one of 22 playbooks);
 - learn how the current system works before changing it (`how` / `why`);
 - compare competing designs before committing when the choice matters (`architect` / `arena`);
 - favor the smallest change that solves the problem;
@@ -27,12 +29,12 @@ The skill is **sticky**: once invoked it stays on across turns, applying itself 
 | | pstack plugin | pstack-skill |
 |---|---|---|
 | Install | `/add-plugin pstack`, marketplaces | one folder, any agent |
-| Platform | Cursor only | Claude Code, Codex, Cursor, opencode, Kiro, anything reading SKILL.md |
-| Models | vendor slugs (`grok-4.6-fast-xhigh`, ...) | roles bound to whatever you have: `worker`, `builder`, `judge`, `peer` |
-| Stacks & merges | Graphite cloud agents | plain git + `gh`, subagents in isolated worktrees |
+| Platform | Cursor and a generated Claude Code adapter | Claude Code, Codex, Cursor, opencode, Kiro, anything reading SKILL.md |
+| Models | harness-specific model IDs | roles bound to whatever you have: `worker`, `builder`, `judge`, `peer` |
+| Stacks & merges | one owner per PR, forge CLI | plain git + available forge CLI, isolated worktrees |
 | Multi-model panels | native cloud fan-out | same gates, sequential fresh-context passes when only one model exists |
 
-Nothing essential was removed — Cursor-specific mechanics were translated to platform-agnostic equivalents while preserving the operating method.
+Cursor-specific tools are adapted to the capabilities available to the agent. See the procedures for requirements and limitations.
 
 ## Install
 
@@ -56,7 +58,7 @@ Two steps, like upstream:
 
 > Use pstack-skill's setup procedure to configure model roles and pick a reasoning budget.
 
-It detects what you can actually run, asks for a budget (`unlimited` / `large` / `medium` / `small`), remaps effort tokens when your bindings carry them, proposes bindings for the four roles, asks before writing `.agents/pstack-models.md`, and validates every slug against what is runnable. Skip it and everything falls back to your single best model, gracefully.
+It detects what you can actually run, can record a requested reasoning budget using supported harness controls, proposes bindings for the four roles, and validates identifiers against available capabilities before writing `.agents/pstack-models.md`. Skip it and roles fall back to the current session model.
 
 **2. Start tasks that need rigor with the skill invoked.**
 
@@ -94,19 +96,19 @@ Bug fix (repro → binary-search root cause → failing-test-first fix), Perf is
 
 > pstack-skill, check on PR 123 — anything outstanding? then land the stack if green.
 
-Babysit (drive PRs to merge-ready: conflicts, threads, flaky CI), Shipping (verify each PR independently, land only the contiguous verified run), Autopilot-full / Autopilot-stack (queues of PRs with one owner each, root swarm-verifies every merge head), Opening a PR (conventional commits, evidence-bearing descriptions).
+Babysit (drive PRs to merge-ready: conflicts, threads, flaky CI), Shipping (verify each PR independently, land only the contiguous verified run), Autopilot-full / Autopilot-stack (queues of PRs with one owner each; only dependent PRs stack; the operator lands Autopilot-stack PRs), Opening a PR (conventional commits, evidence-bearing descriptions).
 
 ### Run long, unattended, auditable
 
 > /pstack-skill i'm going to bed. drive the migration until done, leave a trail i can audit at breakfast.
 
-Autonomous run (exit predicate, wake mechanisms, checkpoints), Orchestrate (multi-day programs: briefs, rolling windows, verification ledgers, merge frontiers), Session pickup / Pause safely (resume or suspend cleanly), show-me-your-work (append-only TSV decision trail with cross-review).
+Autonomous run (exit predicate, wake mechanisms, checkpoints), figure-it-out (designs a bespoke run, multi-day programs included), Session pickup / Pause safely (resume or suspend cleanly), show-me-your-work (append-only TSV decision trail with cross-review).
 
 ### Quality gates
 
 > run interrogate on this diff before we ship it.
 
-Interrogate (adversarial multi-model review with lead judgment), Arena (N candidates, pick base, graft best), Swarm (parallel coverage/races), unslop + technical-writing + no-comments (prose and diff hygiene), TDD (failing test first when cheap).
+Interrogate (adversarial review with findings proved by a run), Arena (N candidates, pick base, graft best), Swarm (parallel coverage/races), unslop + technical-writing + no-comments (prose and diff hygiene), TDD (failing test first when cheap).
 
 ### Agent tooling
 
@@ -121,29 +123,29 @@ Delegations never name vendors. Four role slugs, each with a capability contract
 | `worker` | fast, cheap instruction-following | mechanical edits, explorers, swarm workers |
 | `builder` | strongest instruction-follower, long context | specified implementation (feature, refactoring, bug fix, perf, hillclimb) |
 | `judge` | deepest reasoning, calibrated prose | synthesis, reviews, cross-judging |
-| `peer` | strong reasoner from a **different family** than judge | panel diversity, second opinions |
+| `peer` | independent reasoner, preferably from a confirmed different family | panel diversity, second opinions |
 
 Bindings live in `.agents/pstack-models.md` (project) or `~/.agents/pstack-models.md` (user). Setup may also write a `# budget:` line. Example:
 
 ```
 # budget: unlimited (max)
-worker:  grok-4-fast
-builder: codex:gpt-5.6-high      # prefix = alternative CLI/harness
-judge:   claude:opus-5-thinking
-peer:    gemini:3.1-pro          # family must differ from judge
+worker:  <available-worker-model>
+builder: <available-builder-model>
+judge:   <available-judge-model>
+peer:    <available-peer-model>
 ```
 
-Cursor-only note: upstream currently defaults five code-delegate roles to `grok-4.6-fast-xhigh`. This skill keeps those playbooks on the portable `builder` role — optionally bind `builder` to that Cursor slug if you want the same default inside Cursor; do not require it elsewhere.
+These placeholders illustrate the format and are not runnable identifiers. Configure only models confirmed available in the session. Playbooks use portable roles without requiring a specific model or provider.
 
 One model available? All four collapse to it and panels become sequential independent passes on fresh context. Gates are downgraded in execution, never skipped.
 
 ## The principles
 
-Twenty-one short rules the orchestrator indexes and cites by name. Full text in `references/principles.md`.
+Twenty-four short rules the orchestrator indexes and cites by name. Full text in `references/principles.md`.
 
-**Core:** laziness protocol · foundational thinking · redesign from first principles · subtract before you add · minimize reader load · outcome-oriented execution · experience first · exhaust the design space · build the lever.
+**Core:** laziness protocol · foundational thinking · redesign from first principles · attack the premise · subtract before you add · minimize reader load · outcome-oriented execution · experience first · exhaust the design space · build the lever.
 **Architecture:** model the domain · boundary discipline · type system discipline · make operations idempotent · migrate callers then delete legacy APIs · separate before serializing shared state.
-**Verification:** prove it works · fix root causes · sequence work into verifiable units.
+**Verification:** prove it works · fix root causes · sequence work into verifiable units · test behavior, not implementation · explain the number.
 **Delegation:** guard the context window · never block on the human.
 **Meta:** encode lessons in structure.
 
@@ -151,18 +153,20 @@ Twenty-one short rules the orchestrator indexes and cites by name. Full text in 
 
 ```
 pstack-skill/
+├── README.md                 ← installation, usage, and maintenance
 ├── SKILL.md                  ← the orchestrator (agent entry point)
 ├── UPSTREAM_COMMIT           ← last reviewed commit from cursor/plugins
-├── playbooks/                ← 23 workflows, steps copied verbatim onto todolists
+├── worker.md                 ← rules every delegated agent reads first
+├── playbooks/                ← 22 workflows, steps copied verbatim onto todolists
 ├── references/
-│   ├── principles.md         ← full text of the 21 principles
+│   ├── principles.md         ← full text of the 24 principles
 │   ├── bugbot-triage.md      ← skeptical triage of bot-review comments
 │   ├── harness/              ← per-harness name mappings (claude-code.md)
-│   └── skills/               ← 28 bundled procedures (how, arena, unslop, sharpen, create-formal-verification-skill...)
+│   └── skills/               ← 31 bundled procedures (how, arena, unslop, sharpen, statechart, create-formal-verification-skill...)
 └── scripts/
     ├── check-upstream.sh     ← manual upstream update check
-    ├── check-plan.mjs        ← multi-phase plan checklist validator
     ├── log.sh                ← decision-log helper (TSV, formula-safe)
+    ├── statechart/           ← TLA+ to Mermaid compiler (TypeScript, Node/Bun/Deno, TLC via Java, native Windows via Node)
     └── worktree-audit.sh     ← disk reclaim audit
 ```
 
