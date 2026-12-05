@@ -1,0 +1,23 @@
+{
+  "name": "rose-pine-dusk-theme",
+  "displayName": "Rosé Pine Dusk",
+  "description": "Rosé Pine Moon syntax and accents on Oscura Dusk backgrounds",
+  "version": "1.0.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.70.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Rosé Pine Dusk",
+        "uiTheme": "vs-dark",
+        "path": "./themes/rose-pine-dusk-color-theme.json"
+      }
+    ]
+  }
+}
