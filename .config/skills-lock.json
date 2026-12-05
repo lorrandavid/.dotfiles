@@ -7,13 +7,6 @@
       "source": "ZhangHanDong/agent-estimation",
       "sourceType": "github"
     },
-    "angular-project-structure": {
-      "commit": "efb27a2bd1e9833489e257d25587be5c82259dd4",
-      "computedHash": "964933c77f0c6aa5fc1f0c21dff0c4b06c3f220687d357da9b9395c714b93e0c",
-      "skillPath": "skills/angular-project-structure/SKILL.md",
-      "source": "code-dimension/code-dimension-skills",
-      "sourceType": "github"
-    },
     "bro": {
       "commit": "8603380821fee6a77c82639f364ce8fe4f5a92be",
       "computedHash": "f20a76d629ff552e85205507bcab051cc33667943f2c5bb5879b0475f26c7429",
