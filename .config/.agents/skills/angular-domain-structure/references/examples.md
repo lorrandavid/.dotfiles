@@ -1,131 +1,106 @@
 # Examples
 
-## Complete tree: a B2B CRM, Nx style
+## Complete tree: a B2B CRM
+
+The file names in these examples use the Angular 20 defaults. Before you copy a file name, find the project's convention. See [file-names.md](file-names.md).
 
 ```
 src/app/
 ├── app.ts
-├── app.html                                  # <app-main-layout> wraps <router-outlet>
+├── app.html                                  # <app-main-layout> wraps <router-outlet>, projects the notification bell
 ├── app.config.ts                             # interceptors, ErrorHandler, provideTagging(), router
-├── app.routes.ts                             # one loadChildren per domain + not-found
+├── app.routes.ts                             # one loadChildren per domain with pages + not-found
 │
 ├── core/
 │   ├── auth/
-│   │   └── auth.service.ts                   # the interceptor needs it, so it stays in core
+│   │   └── auth-session.ts                   # the user session: one instance for the whole app
 │   ├── http/
-│   │   ├── auth.interceptor.ts
-│   │   └── error.interceptor.ts
+│   │   ├── auth-interceptor.ts
+│   │   └── error-interceptor.ts
 │   ├── error-handling/
 │   │   └── global-error-handler.ts
 │   ├── layout/                               # rendered by app.html
-│   │   ├── main-layout.component.ts|html|scss
-│   │   └── side-nav.component.ts|html|scss
+│   │   ├── main-layout.ts|html|scss
+│   │   └── side-nav.ts|html|scss
 │   └── tagging/                              # set up once in app.config.ts; features call the facade
 │       ├── tag-event.ts
-│       ├── tagging.facade.ts
+│       ├── tagging-facade.ts
 │       ├── provide-tagging.ts
 │       ├── gtm-tagging.ts
 │       └── noop-tagging.ts
 │
 ├── features/
-│   ├── customers/
+│   ├── dashboard/                            # domain with one page
+│   │   ├── routes.ts                         # DASHBOARD_ROUTES: one loadComponent
+│   │   └── home/                             # /dashboard
+│   │       └── home.ts|html|scss
+│   ├── customers/                            # domain with pages
 │   │   ├── routes.ts                         # CUSTOMERS_ROUTES
-│   │   ├── feat-customer-list/               # /customers
-│   │   ├── feat-customer-create/             # /customers/new
-│   │   ├── feat-customer-layout/             # /customers/:customerId (tabs + <router-outlet>)
-│   │   │   └── customer-layout.component.ts|html|scss
-│   │   ├── feat-customer-overview/           # .../overview
-│   │   ├── feat-contact-list/                # .../contacts
-│   │   ├── feat-contact-detail/              # .../contacts/:contactId
-│   │   ├── feat-contact-edit/                # .../contacts/:contactId/edit
-│   │   │   ├── contact-edit.routes.ts
-│   │   │   ├── contact-edit.component.ts|html|scss
-│   │   │   ├── contact-edit.component.spec.ts
-│   │   │   └── contact-edit.guard.ts         # unsaved-changes guard, only this page uses it
-│   │   ├── ui-contact-card/                  # used by contact list and contact detail
-│   │   │   └── contact-card.component.ts|html|scss
-│   │   ├── data-access-customer/
-│   │   │   ├── customer.store.ts
-│   │   │   ├── customer-api.service.ts
-│   │   │   └── customer.resolver.ts
-│   │   ├── data-access-contact/
-│   │   │   ├── contact.store.ts
-│   │   │   └── contact-api.service.ts
-│   │   ├── data-access-analytics/
-│   │   │   ├── customer-analytics.ts         # converts customer actions into core/tagging events
-│   │   │   └── customer-tags.ts
-│   │   └── util-customer-model/
-│   │       ├── customer.ts                   # Customer type
-│   │       └── contact.ts                    # Contact type, used by ui-contact-card
-│   ├── billing/
-│   │   ├── routes.ts                         # BILLING_ROUTES and CUSTOMER_INVOICES_ROUTES
-│   │   ├── feat-invoice-list/
-│   │   ├── feat-invoice-detail/
-│   │   ├── ui-invoice-status-badge/
-│   │   └── data-access-invoice/
-│   └── errors/
-│       └── feat-not-found/
-│           ├── not-found.routes.ts
-│           └── not-found.component.ts|html|scss
-│
-└── shared/
-    ├── ui-tabs/
-    ├── ui-button/
-    ├── ui-date-format/                       # date pipe
-    └── util-date/
-```
-
-## The same app, Angular style
-
-`core/` and the app root files are the same in both styles. Only `features/` and `shared/` change:
-
-```
-src/app/
-├── features/
-│   ├── customers/
-│   │   ├── routes.ts                         # CUSTOMERS_ROUTES
+│   │   ├── index.ts                          # public API for other domains: export type { Customer, CustomerId }
 │   │   ├── customer-list/                    # /customers
 │   │   ├── customer-create/                  # /customers/new
 │   │   ├── customer-layout/                  # /customers/:customerId (tabs + <router-outlet>)
-│   │   │   └── customer-layout.component.ts|html|scss
-│   │   ├── customer-overview/                # .../overview
+│   │   │   └── customer-layout.ts|html|scss
+│   │   ├── customer-overview/                # .../overview; shows the comment thread in a @defer block
 │   │   ├── contact-list/                     # .../contacts
 │   │   ├── contact-detail/                   # .../contacts/:contactId
 │   │   ├── contact-edit/                     # .../contacts/:contactId/edit
-│   │   │   ├── contact-edit.routes.ts
-│   │   │   ├── contact-edit.component.ts|html|scss
-│   │   │   ├── contact-edit.component.spec.ts
-│   │   │   └── contact-edit.guard.ts         # unsaved-changes guard, only this page uses it
+│   │   │   ├── contact-edit.routes.ts        # only this page has a routes file: it has its own guard
+│   │   │   ├── contact-edit.ts|html|scss
+│   │   │   ├── contact-edit.spec.ts
+│   │   │   └── contact-edit-guard.ts         # unsaved-changes guard, only this page uses it
 │   │   ├── ui/
 │   │   │   └── contact-card/                 # used by contact list and contact detail
-│   │   │       └── contact-card.component.ts|html|scss
+│   │   │       └── contact-card.ts|html|scss
 │   │   ├── data-access/
 │   │   │   ├── customer/
-│   │   │   │   ├── customer.store.ts
-│   │   │   │   ├── customer-api.service.ts
-│   │   │   │   └── customer.resolver.ts
+│   │   │   │   ├── customer-store.ts
+│   │   │   │   ├── customer-api.ts
+│   │   │   │   └── customer-resolver.ts
 │   │   │   ├── contact/
-│   │   │   │   ├── contact.store.ts
-│   │   │   │   └── contact-api.service.ts
+│   │   │   │   ├── contact-store.ts
+│   │   │   │   └── contact-api.ts
 │   │   │   └── analytics/
-│   │   │       ├── customer-analytics.ts
+│   │   │       ├── customer-analytics.ts     # converts customer actions into core/tagging events
 │   │   │       └── customer-tags.ts
 │   │   └── util/
 │   │       └── customer-model/
-│   │           ├── customer.ts
-│   │           └── contact.ts
+│   │           ├── customer.ts               # Customer type
+│   │           └── contact.ts                # Contact type, used by the contact card
 │   ├── billing/
-│   │   ├── routes.ts
+│   │   ├── routes.ts                         # BILLING_ROUTES and CUSTOMER_INVOICES_ROUTES
 │   │   ├── invoice-list/
 │   │   ├── invoice-detail/
 │   │   ├── ui/
 │   │   │   └── invoice-status-badge/
 │   │   └── data-access/
-│   │       └── invoice/
-│   └── errors/
+│   │       └── invoice/                      # the invoice store uses PriceCalculator from pricing
+│   ├── pricing/                              # domain with no pages: a provider domain
+│   │   ├── index.ts                          # "Provider domain" line; exports PriceCalculator, type Price
+│   │   ├── data-access/
+│   │   │   └── price-rules/
+│   │   │       ├── price-calculator.ts
+│   │   │       └── price-rules-api.ts
+│   │   └── util/
+│   │       └── price-math/
+│   │           ├── price.ts                  # Price type
+│   │           └── apply-discount.ts
+│   ├── comments/                             # domain with no pages: a provider domain with a widget
+│   │   ├── index.ts                          # "Provider domain" line; exports CommentThread
+│   │   ├── ui/
+│   │   │   └── comment-thread/
+│   │   └── data-access/
+│   │       └── comment/
+│   ├── notifications/                        # domain with no pages: app.html projects the bell
+│   │   ├── index.ts                          # "Provider domain" line; exports NotificationBell
+│   │   ├── ui/
+│   │   │   └── notification-bell/
+│   │   └── data-access/
+│   │       └── inbox/
+│   └── errors/                               # domain with one page
+│       ├── routes.ts                         # ERRORS_ROUTES: one loadComponent
 │       └── not-found/
-│           ├── not-found.routes.ts
-│           └── not-found.component.ts|html|scss
+│           └── not-found.ts|html|scss
 │
 └── shared/
     ├── ui/
@@ -138,64 +113,64 @@ src/app/
 
 ## Pages with no business owner
 
-A URL can reach a page, so the page never goes in `core/` or `shared/`. Give pages with no business owner, such as not-found or forbidden, their own small domain named by purpose, for example `features/errors/feat-not-found/` in Nx style or `features/errors/not-found/` in Angular style.
+A URL can reach a page, so the page never goes in `core/` or `shared/`. Give pages with no business owner, such as not-found or forbidden, their own small domain named by purpose, for example `features/errors/not-found/`.
 
 ## Correct placements
 
-| File | Nx style | Angular style | Reason |
-|---|---|---|---|
-| HTTP auth interceptor | `core/http/` | `core/http/` | `app.config.ts` registers it once, for the whole app |
-| Auth service used by the interceptor and by features | `core/auth/` | `core/auth/` | `core/` code needs it, and `core/` cannot import `shared/` |
-| Main layout with navigation | `core/layout/` | `core/layout/` | `app.html` renders it, and no URL reaches it |
-| Tagging facade and vendor code | `core/tagging/` | `core/tagging/` | `app.config.ts` sets it up once, and the whole app uses one instance. Features calling it does not make it `shared/`. |
-| Customer analytics adapter | `features/customers/data-access-analytics/` | `features/customers/data-access/analytics/` | The customers domain owns its tag values and actions |
-| Unsaved-changes guard for the contact edit page | `features/customers/feat-contact-edit/` | `features/customers/contact-edit/` | Only that page uses it |
-| Contact card used on two customer pages | `features/customers/ui-contact-card/` | `features/customers/ui/contact-card/` | Presentational, and the customers domain owns it |
-| Store that loads a customer | `features/customers/data-access-customer/` | `features/customers/data-access/customer/` | State and HTTP for one resource |
-| `Contact` type used by a ui component | `features/customers/util-customer-model/` | `features/customers/util/customer-model/` | ui folders cannot import data-access folders |
-| Date formatting pipe used by all domains | `shared/ui-date-format/` | `shared/ui/date-format/` | No business owner, no app-level setup |
+| File | Folder | Reason |
+|---|---|---|
+| HTTP auth interceptor | `core/http/` | `app.config.ts` registers it once, for the whole app |
+| Auth session used by the interceptor and by features | `core/auth/` | It holds the user session, and the whole app uses one instance |
+| Main layout with navigation | `core/layout/` | `app.html` renders it, and no URL reaches it. It can use shared ui folders, such as the button and tabs. |
+| Tagging facade and vendor code | `core/tagging/` | `app.config.ts` sets it up once, and the whole app uses one instance. Features calling it does not make it `shared/`. |
+| Customers route tree | `features/customers/routes.ts` | Each domain with pages has one route tree |
+| Price rules that the cart, quotes and invoices use | `features/pricing/data-access/price-rules/` | The pricing team owns the rules, so it is a domain, not `shared/`. Its `index.ts` exports `PriceCalculator` as a provider domain. |
+| Comment thread on the customer page and the invoice page | `features/comments/ui/comment-thread/` | The comments domain owns it. Pages show it in a `@defer` block. |
+| Notification bell in the header | `features/notifications/ui/notification-bell/` | `core/layout/` cannot import it, so `app.html` projects it into the layout |
+| Plan entitlements loaded at login | `core/entitlements/` | The app root sets them up once, and the whole app uses one instance |
+| `CustomerId` type that the invoice detail page needs | `features/customers/util/customer-model/`, exported with `export type` from `features/customers/index.ts` | The customers domain owns the type. Billing imports it with `import type` from `features/customers`. |
+| Customer analytics adapter | `features/customers/data-access/analytics/` | The customers domain owns its tag values and actions |
+| Unsaved-changes guard for the contact edit page | `features/customers/contact-edit/` | Only that page uses it |
+| Contact card used on two customer pages | `features/customers/ui/contact-card/` | Presentational, and the customers domain owns it |
+| Store that loads a customer | `features/customers/data-access/customer/` | State and HTTP for one resource |
+| `Contact` type used by a ui component | `features/customers/util/customer-model/` | ui folders cannot import data-access folders |
+| Date formatting pipe used by all domains | `shared/ui/date-format/` | No business owner, no app-level setup |
 
 ## Incorrect placements
-
-These mistakes are wrong in both styles:
 
 ```
 src/app/customers/...                                         ❌ domain outside features/
 src/app/core/not-found/...                                    ❌ a URL reaches it; put it in features/errors/
-src/app/shared/<data-access folder>/...                       ❌ tagging: the app root sets it up once; use core/tagging/
-src/app/features/customers/contact.service.ts                 ❌ file directly in a domain folder
-src/app/shared/<ui folder for the contact card>/              ❌ the customers domain owns contacts
-core/layout imports a shared ui folder                        ❌ core -> shared
-the contact detail page imports the contact edit page         ❌ feat -> feat
+src/app/shared/data-access/tagging/...                        ❌ the app root sets it up once; use core/tagging/
+src/app/features/customers/contact-api.ts                     ❌ file directly in a domain folder
+src/app/shared/ui/contact-card/                               ❌ the customers domain owns contacts
+the shared button injects the auth session                    ❌ shared -> core
+the contact detail page imports the contact edit page         ❌ feature -> feature
 the contact card injects ContactStore                         ❌ ui -> data-access
 the contact card injects TaggingFacade                        ❌ ui -> core
-features/billing imports features/customers/...               ❌ domain -> other domain
+features/billing imports features/customers/util/...          ❌ import of another domain's internal file
+  -> import type { CustomerId } from '../../customers'
+import { CustomerId } from '../../customers'                    ❌ type import without `import type`
+  -> import type { CustomerId } from '../../customers'
+features/billing imports CustomerStore from customers          ❌ runtime code across domains without approval
+features/customers/index.ts exports CUSTOMERS_ROUTES           ❌ routes and pages never go in index.ts
+features/customers/index.ts exports CustomerStore               ❌ runtime code from a domain that is not a provider domain
+features/pricing/routes.ts with no routes                       ❌ a domain with no pages has no routes.ts
+src/app/shared/data-access/price-rules/                         ❌ the pricing team owns the rules
+core/layout/ imports the notification bell                      ❌ core -> features; project it from app.html
+customer-list/customer-list.routes.ts with one plain route      ❌ a page without its own guard, children or providers uses loadComponent
+features/customers/contact-list imports '../index'             ❌ a domain never imports its own index.ts
+src/app/features/customers/ui/contact-card/index.ts            ❌ no index.ts in type folders
 an invoice list page in features/customers/                   ❌ billing owns invoices
   -> mount billing's routes from features/customers/routes.ts
-```
-
-Nx style:
-
-```
-src/app/features/customers/contacts/contact-edit.component.ts ❌ folder without a type prefix
-src/app/features/customers/feat-contacts/                     ❌ one feat folder for three pages
-  -> feat-contact-list/, feat-contact-detail/, feat-contact-edit/
-src/app/features/customers/feat-contact-edit/components/...   ❌ sub-folder to hide a second purpose
-src/app/features/customers/ui/contact-card/                   ❌ Angular-style group folder in an Nx workspace
-  -> ui-contact-card/
-```
-
-Angular style:
-
-```
-src/app/features/customers/feat-contact-edit/                 ❌ Nx-style prefix outside an Nx workspace
+src/app/features/customers/feature-contact-edit/              ❌ type prefix on a folder
   -> contact-edit/
-src/app/features/customers/ui-contact-card/                   ❌ Nx-style prefix outside an Nx workspace
+src/app/features/customers/ui-contact-card/                   ❌ type prefix instead of a group folder
   -> ui/contact-card/
-src/app/features/customers/contacts/                          ❌ one feat folder for three pages
+src/app/features/customers/contacts/                          ❌ one feature folder for three pages
   -> contact-list/, contact-detail/, contact-edit/
 src/app/features/customers/contact-edit/components/...        ❌ sub-folder to hide a second purpose
-src/app/features/customers/contact-edit/ui/...                ❌ group folder inside a feat folder
-src/app/features/customers/ui/contact-card.component.ts       ❌ file directly in a group folder
-  -> ui/contact-card/contact-card.component.ts
+src/app/features/customers/contact-edit/ui/...                ❌ group folder inside a feature folder
+src/app/features/customers/ui/contact-card.ts                 ❌ file directly in a group folder
+  -> ui/contact-card/contact-card.ts
 ```
