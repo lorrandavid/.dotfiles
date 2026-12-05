@@ -1,157 +1,164 @@
 {
-  "version": 2,
   "skills": {
     "agent-estimation": {
-      "source": "ZhangHanDong/agent-estimation",
       "commit": "71a469724e2b02daf138cf92b8d628eb927979c7",
-      "sourceType": "github",
+      "computedHash": "3d318d14af4619803222792f302c13dab02a2fc4d5101268fb1f95c836dc824b",
       "skillPath": "SKILL.md",
-      "computedHash": "3d318d14af4619803222792f302c13dab02a2fc4d5101268fb1f95c836dc824b"
+      "source": "ZhangHanDong/agent-estimation",
+      "sourceType": "github"
+    },
+    "angular-project-structure": {
+      "commit": "efb27a2bd1e9833489e257d25587be5c82259dd4",
+      "computedHash": "964933c77f0c6aa5fc1f0c21dff0c4b06c3f220687d357da9b9395c714b93e0c",
+      "skillPath": "skills/angular-project-structure/SKILL.md",
+      "source": "code-dimension/code-dimension-skills",
+      "sourceType": "github"
     },
     "bro": {
-      "source": "dmmulroy/skills",
-      "sourceType": "github",
-      "skillPath": "bro/SKILL.md",
+      "commit": "8603380821fee6a77c82639f364ce8fe4f5a92be",
       "computedHash": "f20a76d629ff552e85205507bcab051cc33667943f2c5bb5879b0475f26c7429",
-      "commit": "8603380821fee6a77c82639f364ce8fe4f5a92be"
+      "skillPath": "bro/SKILL.md",
+      "source": "dmmulroy/skills",
+      "sourceType": "github"
     },
     "defuddle": {
-      "source": "obsidianmd/obsidian-skills",
-      "sourceType": "github",
-      "skillPath": "plugins/obsidian/skills/defuddle/SKILL.md",
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
       "computedHash": "d2a7c7818a403ebca2e9740c2eabed8ac31a9927a697791570843f0a4ca998bf",
-      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
+      "skillPath": "plugins/obsidian/skills/defuddle/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
     },
     "deslop": {
-      "source": "cursor/plugins",
-      "sourceType": "github",
-      "skillPath": "cursor-team-kit/skills/deslop/SKILL.md",
+      "commit": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
       "computedHash": "104e1041830c5ad58da3805289a77dbba4eee7dd96d4547b3eaeecbd761618d8",
-      "commit": "b7b93c36be9bcc36a74db438e0fd385d660bc559"
+      "skillPath": "cursor-team-kit/skills/deslop/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "good-css": {
-      "source": "vojtaholik/good-css",
-      "sourceType": "github",
-      "skillPath": "skills/good-css/SKILL.md",
+      "commit": "35e0e8c673854ca34d8e1879038e44834c855dfb",
       "computedHash": "4326cc3d040bfaa919b1c74c1f28bac4f6850c49af9b016478fcb6dcc9713c02",
-      "commit": "35e0e8c673854ca34d8e1879038e44834c855dfb"
+      "skillPath": "skills/good-css/SKILL.md",
+      "source": "vojtaholik/good-css",
+      "sourceType": "github"
     },
     "grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
       "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
-      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18"
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grill-with-docs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
+      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
       "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
-      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18"
+      "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
       "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
-      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18"
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "handoff": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/handoff/SKILL.md",
+      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18",
       "computedHash": "f60a2c3688379b7a306b3a7b8dd4120eab39da44c74fa2cb62d6424935f04aa7",
-      "commit": "bbadaa631c37af594e5a05c9cefacd9956136b18"
+      "skillPath": "skills/productivity/handoff/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "json-canvas": {
-      "source": "obsidianmd/obsidian-skills",
-      "sourceType": "github",
-      "skillPath": "plugins/obsidian/skills/json-canvas/SKILL.md",
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
       "computedHash": "5d0499ad8ce7f68bcd501bea93a80c3a0406722f182a5b50cd9d1ec3c34c4ea5",
-      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
+      "skillPath": "plugins/obsidian/skills/json-canvas/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
     },
     "knap": {
-      "source": "obsidianmd/obsidian-skills",
-      "sourceType": "github",
-      "skillPath": "plugins/obsidian/skills/knap/SKILL.md",
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
       "computedHash": "a1c609fa7cdc2de45a04d989b49b16ba691308d611733e08388f5e22c01cf5ec",
-      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
+      "skillPath": "plugins/obsidian/skills/knap/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
     },
     "logging-best-practices": {
-      "source": "boristane/agent-skills",
-      "sourceType": "github",
-      "skillPath": "skills/logging-best-practices/SKILL.md",
+      "commit": "8aa14dd16a1340a6049e6d7cd58e2ed52333a550",
       "computedHash": "cca34d2c8b75cd9d9a2f3b4e704130e68c046a263325108a0b2740b328a39480",
-      "commit": "8aa14dd16a1340a6049e6d7cd58e2ed52333a550"
+      "skillPath": "skills/logging-best-practices/SKILL.md",
+      "source": "boristane/agent-skills",
+      "sourceType": "github"
     },
     "make-pr-easy-to-review": {
-      "source": "cursor/plugins",
-      "sourceType": "github",
-      "skillPath": "cursor-team-kit/skills/make-pr-easy-to-review/SKILL.md",
+      "commit": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
       "computedHash": "192b5123bc85091be3c195a53e4c9bacd2ccaf23e13e11cf697fb7e3be8c331d",
-      "commit": "b7b93c36be9bcc36a74db438e0fd385d660bc559"
+      "skillPath": "cursor-team-kit/skills/make-pr-easy-to-review/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
     },
     "obsidian-bases": {
-      "source": "obsidianmd/obsidian-skills",
-      "sourceType": "github",
-      "skillPath": "plugins/obsidian/skills/obsidian-bases/SKILL.md",
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
       "computedHash": "69a3105a2237f0d09a74ee197a64be3c3a07e401e4dcd7fd9ad499c574b58cf6",
-      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
+      "skillPath": "plugins/obsidian/skills/obsidian-bases/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
     },
     "obsidian-cli": {
-      "source": "obsidianmd/obsidian-skills",
-      "sourceType": "github",
-      "skillPath": "plugins/obsidian/skills/obsidian-cli/SKILL.md",
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
       "computedHash": "c50a6a32f35be2656fcae1b1ead19fd8ef228fcd89b852d4d8b9f9b93b975a1c",
-      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
+      "skillPath": "plugins/obsidian/skills/obsidian-cli/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
     },
     "obsidian-headless": {
-      "source": "obsidianmd/obsidian-skills",
-      "sourceType": "github",
-      "skillPath": "plugins/obsidian/skills/obsidian-headless/SKILL.md",
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
       "computedHash": "4cc2015ac915d7cf7114fd4c7b46e02475ced3cf711b84025432a33fc8bad24d",
-      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
+      "skillPath": "plugins/obsidian/skills/obsidian-headless/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
     },
     "obsidian-markdown": {
-      "source": "obsidianmd/obsidian-skills",
-      "sourceType": "github",
-      "skillPath": "plugins/obsidian/skills/obsidian-markdown/SKILL.md",
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
       "computedHash": "c5c46fd4ab6321d2ccc3f680ee5372efd1d070749e6ddb8e571e0b0c2ac1ae16",
-      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d"
+      "skillPath": "plugins/obsidian/skills/obsidian-markdown/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
     },
     "pstack-skill": {
-      "source": "fabricioctelles/skills",
-      "sourceType": "github",
-      "skillPath": "skills/pstack-skill/SKILL.md",
+      "commit": "f8d0b31be311f064d1210c3995ac6946edb394f8",
       "computedHash": "f352f488312c5b6fede60d6420dfb673a55fffbf7fcf5e67944b8d4d833baec5",
-      "commit": "f8d0b31be311f064d1210c3995ac6946edb394f8"
+      "skillPath": "skills/pstack-skill/SKILL.md",
+      "source": "fabricioctelles/skills",
+      "sourceType": "github"
     },
     "resolving-merge-conflicts": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/engineering/resolving-merge-conflicts/SKILL.md",
-      "computedHash": ""
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "simplify": {
-      "source": "brianlovin/claude-config",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/simplify/SKILL.md",
-      "computedHash": ""
+      "source": "brianlovin/claude-config",
+      "sourceType": "github"
     },
     "tech-spec": {
-      "source": "dmmulroy/skills",
-      "sourceType": "github",
-      "skillPath": "tech-spec/SKILL.md",
+      "commit": "8603380821fee6a77c82639f364ce8fe4f5a92be",
       "computedHash": "96f792312b490b10cc51bb18121ca8be6632b184639a743ac98ba5b9869f8b12",
-      "commit": "8603380821fee6a77c82639f364ce8fe4f5a92be"
+      "skillPath": "tech-spec/SKILL.md",
+      "source": "dmmulroy/skills",
+      "sourceType": "github"
     },
     "thermo-nuclear-code-quality-review": {
-      "source": "cursor/plugins",
-      "sourceType": "github",
-      "skillPath": "cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md",
+      "commit": "b7b93c36be9bcc36a74db438e0fd385d660bc559",
       "computedHash": "705eb32106f0fec9c9e9b4afccb6156f17f6e8829368e54cd5b53f10e4374340",
-      "commit": "b7b93c36be9bcc36a74db438e0fd385d660bc559"
+      "skillPath": "cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
