@@ -187,6 +187,63 @@ get_vscode_extensions() {
     find "$VSCODE_EXT_SOURCE" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort
 }
 
+# VS Code loads only the extensions listed in extensions.json, and it skips
+# every "<id>-<version>" key in .obsolete. A symlinked folder alone is ignored.
+# usage: vscode_registry register|unregister|status <ext>
+# status exits 0 when the extension is registered, 1 when it is not.
+vscode_registry() {
+    if ! command -v python3 &>/dev/null; then
+        write_error "python3 is required to register VS Code extensions"
+        return 2
+    fi
+
+    python3 -I - "$1" "$VSCODE_EXT_TARGET" "$2" "$VSCODE_EXT_SOURCE/$2" <<'PY'
+import json
+import os
+import sys
+
+action, ext_dir, name, source = sys.argv[1:5]
+with open(os.path.join(source, "package.json"), encoding="utf-8") as f:
+    manifest = json.load(f)
+ext_id = f"{manifest['publisher']}.{manifest['name']}".lower()
+version = manifest["version"]
+registry_path = os.path.join(ext_dir, "extensions.json")
+obsolete_path = os.path.join(ext_dir, ".obsolete")
+
+
+def load(path, empty):
+    if not os.path.exists(path):
+        return empty
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, separators=(",", ":"))
+
+
+registry = load(registry_path, [])
+others = [e for e in registry if e["identifier"]["id"] != ext_id]
+
+if action == "status":
+    sys.exit(0 if len(others) != len(registry) else 1)
+
+if action == "register":
+    others.append({
+        "identifier": {"id": ext_id},
+        "version": version,
+        "location": {"$mid": 1, "path": os.path.join(ext_dir, name), "scheme": "file"},
+        "relativeLocation": name,
+    })
+    obsolete = load(obsolete_path, {})
+    if obsolete.pop(f"{ext_id}-{version}", None) is not None:
+        save(obsolete_path, obsolete)
+
+save(registry_path, others)
+PY
+}
+
 do_link_vscode_extensions() {
     mapfile -t extensions < <(get_vscode_extensions)
     if [[ ${#extensions[@]} -eq 0 ]]; then
@@ -201,28 +258,32 @@ do_link_vscode_extensions() {
         local target="$VSCODE_EXT_TARGET/$ext"
 
         if [[ -e "$target" || -L "$target" ]]; then
-            if is_symlink "$target"; then
-                local existing_link
-                existing_link=$(readlink -f "$target")
-                local real_source
-                real_source=$(readlink -f "$source")
-                if [[ "$existing_link" == "$real_source" ]]; then
-                    write_success "vscode/$ext already linked correctly"
-                    continue
-                fi
-                rm -f "$target"
-            else
+            if ! is_symlink "$target"; then
                 write_warning "vscode/$ext exists and is not a symlink, skipping"
                 continue
             fi
+            if [[ "$(readlink -f "$target")" != "$(readlink -f "$source")" ]]; then
+                rm -f "$target"
+            fi
         fi
 
-        if ln -s "$source" "$target" 2>/dev/null; then
+        if [[ -L "$target" ]]; then
+            write_success "vscode/$ext already linked correctly"
+        elif ln -s "$source" "$target" 2>/dev/null; then
             write_success "vscode/$ext linked: $target -> $source"
         else
             write_error "Failed to link vscode/$ext"
+            continue
+        fi
+
+        if vscode_registry register "$ext"; then
+            write_success "vscode/$ext registered in extensions.json"
+        else
+            write_error "Failed to register vscode/$ext in extensions.json"
         fi
     done
+
+    write_info "Restart VS Code to load linked extensions"
 }
 
 do_unlink_vscode_extensions() {
@@ -239,6 +300,7 @@ do_unlink_vscode_extensions() {
         if [[ -e "$target" || -L "$target" ]]; then
             if is_symlink "$target"; then
                 rm -f "$target"
+                vscode_registry unregister "$ext" || write_error "Failed to unregister vscode/$ext"
                 write_success "Removed symlink: vscode/$ext"
             else
                 write_warning "vscode/$ext is not a symlink, skipping"
@@ -265,10 +327,12 @@ do_status_vscode_extensions() {
             link_target=$(readlink -f "$target")
             local real_source
             real_source=$(readlink -f "$source")
-            if [[ "$link_target" == "$real_source" ]]; then
+            if [[ "$link_target" != "$real_source" ]]; then
+                status="Wrong target"
+            elif vscode_registry status "$ext"; then
                 status="Linked"
             else
-                status="Wrong target"
+                status="Linked (not registered)"
             fi
         else
             status="Exists (not symlink)"

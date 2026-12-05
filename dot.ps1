@@ -184,6 +184,79 @@ function Get-VscodeExtensions {
         Select-Object -ExpandProperty Name
 }
 
+# VS Code loads only the extensions listed in extensions.json, and it skips
+# every "<id>-<version>" key in .obsolete. A symlinked folder alone is ignored.
+$script:VscodeExtRegistry = Join-Path $script:VscodeExtTarget "extensions.json"
+$script:VscodeExtObsolete = Join-Path $script:VscodeExtTarget ".obsolete"
+
+function Get-VscodeExtensionManifest {
+    param([string]$Ext)
+    $manifestPath = Join-Path (Join-Path $script:VscodeExtSource $Ext) "package.json"
+    $manifest = [System.IO.File]::ReadAllText($manifestPath) | ConvertFrom-Json
+    [PSCustomObject]@{
+        Id      = "$($manifest.publisher).$($manifest.name)".ToLowerInvariant()
+        Version = [string]$manifest.version
+    }
+}
+
+function Read-VscodeExtRegistry {
+    if (-not (Test-Path -LiteralPath $script:VscodeExtRegistry)) { return }
+    # ForEach-Object unrolls the array: ConvertFrom-Json in Windows PowerShell
+    # emits a parsed array as one object.
+    ([System.IO.File]::ReadAllText($script:VscodeExtRegistry) | ConvertFrom-Json) | ForEach-Object { $_ }
+}
+
+function Write-VscodeJson {
+    param([string]$Path, $Value)
+    # ReadAllText and WriteAllText use UTF-8 without a BOM in Windows PowerShell
+    # and pwsh. Get-Content in Windows PowerShell reads BOM-less files as ANSI.
+    [System.IO.File]::WriteAllText($Path, (ConvertTo-Json -InputObject $Value -Depth 20 -Compress))
+}
+
+function Register-VscodeExtension {
+    param([string]$Ext)
+
+    $manifest = Get-VscodeExtensionManifest $Ext
+    $path = (Join-Path $script:VscodeExtTarget $Ext) -replace '\\', '/'
+    # VS Code stores file URIs with a lowercase drive letter: /c:/Users/...
+    $path = "/" + $path.Substring(0, 1).ToLowerInvariant() + $path.Substring(1)
+
+    $entry = [PSCustomObject][ordered]@{
+        identifier       = [PSCustomObject]@{ id = $manifest.Id }
+        version          = $manifest.Version
+        location         = [PSCustomObject][ordered]@{ '$mid' = 1; path = $path; scheme = "file" }
+        relativeLocation = $Ext
+    }
+    $others = @(Read-VscodeExtRegistry | Where-Object { $_.identifier.id -ne $manifest.Id })
+    Write-VscodeJson -Path $script:VscodeExtRegistry -Value @($others + $entry)
+
+    if (Test-Path -LiteralPath $script:VscodeExtObsolete) {
+        $obsolete = [System.IO.File]::ReadAllText($script:VscodeExtObsolete) | ConvertFrom-Json
+        $obsoleteKey = "$($manifest.Id)-$($manifest.Version)"
+        if ($obsolete.PSObject.Properties[$obsoleteKey]) {
+            $obsolete.PSObject.Properties.Remove($obsoleteKey)
+            Write-VscodeJson -Path $script:VscodeExtObsolete -Value $obsolete
+        }
+    }
+}
+
+function Unregister-VscodeExtension {
+    param([string]$Ext)
+
+    $manifest = Get-VscodeExtensionManifest $Ext
+    $registry = @(Read-VscodeExtRegistry)
+    $others = @($registry | Where-Object { $_.identifier.id -ne $manifest.Id })
+    if ($others.Count -ne $registry.Count) {
+        Write-VscodeJson -Path $script:VscodeExtRegistry -Value $others
+    }
+}
+
+function Test-VscodeExtensionRegistered {
+    param([string]$Ext)
+    $manifest = Get-VscodeExtensionManifest $Ext
+    return @(Read-VscodeExtRegistry | Where-Object { $_.identifier.id -eq $manifest.Id }).Count -gt 0
+}
+
 function Invoke-LinkVscodeExtensions {
     $extensions = Get-VscodeExtensions
     if ($extensions.Count -eq 0) { return }
@@ -198,27 +271,32 @@ function Invoke-LinkVscodeExtensions {
         $source = Join-Path $script:VscodeExtSource $ext
         $target = Join-Path $script:VscodeExtTarget $ext
 
-        if (Test-Path -LiteralPath $target) {
-            if (Test-IsSymlink $target) {
-                $existingLink = (Get-Item -LiteralPath $target).Target
-                if ($existingLink -eq $source) {
-                    Write-Success "vscode/$ext already linked correctly"
+        try {
+            if (Test-Path -LiteralPath $target) {
+                if (-not (Test-IsSymlink $target)) {
+                    Write-Warning "vscode/$ext exists and is not a symlink, skipping"
                     continue
                 }
-                Remove-Item -LiteralPath $target -Force
-            } else {
-                Write-Warning "vscode/$ext exists and is not a symlink, skipping"
-                continue
+                if ((Get-Item -LiteralPath $target).Target -ne $source) {
+                    Remove-Item -LiteralPath $target -Force
+                }
             }
-        }
 
-        try {
-            New-Item -ItemType SymbolicLink -Path $target -Target $source -Force | Out-Null
-            Write-Success "vscode/$ext linked: $target -> $source"
+            if (Test-Path -LiteralPath $target) {
+                Write-Success "vscode/$ext already linked correctly"
+            } else {
+                New-Item -ItemType SymbolicLink -Path $target -Target $source -Force | Out-Null
+                Write-Success "vscode/$ext linked: $target -> $source"
+            }
+
+            Register-VscodeExtension $ext
+            Write-Success "vscode/$ext registered in extensions.json"
         } catch {
             Write-Error "Failed to link vscode/$ext`: $_"
         }
     }
+
+    Write-Info "Restart VS Code to load linked extensions"
 }
 
 function Invoke-UnlinkVscodeExtensions {
@@ -233,6 +311,7 @@ function Invoke-UnlinkVscodeExtensions {
         if (Test-Path -LiteralPath $target) {
             if (Test-IsSymlink $target) {
                 Remove-Item -LiteralPath $target -Force
+                Unregister-VscodeExtension $ext
                 Write-Success "Removed symlink: vscode/$ext"
             } else {
                 Write-Warning "vscode/$ext is not a symlink, skipping"
@@ -253,7 +332,9 @@ function Invoke-StatusVscodeExtensions {
             "Not linked"
         } elseif (Test-IsSymlink $target) {
             $linkTarget = (Get-Item -LiteralPath $target).Target
-            if ($linkTarget -eq $source) { "Linked" } else { "Wrong target" }
+            if ($linkTarget -ne $source) { "Wrong target" }
+            elseif (Test-VscodeExtensionRegistered $ext) { "Linked" }
+            else { "Linked (not registered)" }
         } else {
             "Exists (not symlink)"
         }
