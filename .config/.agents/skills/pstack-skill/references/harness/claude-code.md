@@ -41,7 +41,8 @@ pstack-skill binds roles in a bindings file (see `references/skills/setup-pstack
 | --- | --- |
 | `<model> <effort>`, such as `opus xhigh` | `model: "opus"` and `effort: "xhigh"`. `model` takes only the values the `Agent` tool schema lists. Drop `-fast`. |
 | A `claude-<family>-<version>-<effort>[-fast]` slug | Map to the family name in the schema and keep the effort token. |
-| A `grok-*`, `gpt-*`, `gemini-*`, or other non-Claude slug, or a `prefix:` naming another CLI | Omit `model` so the agent runs on the session model, and say so. |
+| `copilot-cli:<model> [<effort>]` | Run GitHub Copilot CLI headless with `Bash` (`run_in_background: true`), from the project root: `copilot -p "<brief>" --model <model> --reasoning-effort <effort> -s --no-ask-user --deny-tool write --deny-tool shell`. Leave out `--reasoning-effort` when the binding has no effort. Copilot gets no session context, so the brief holds the whole task: the question, the diff or file paths, and the report format. Never pass `--allow-all` or `--yolo`. If `copilot` is missing, the command exits non-zero, or the output is empty, use the file's fallback comment. With no comment, use the next row. |
+| A `grok-*`, `gpt-*`, `gemini-*`, or other non-Claude slug, or a `prefix:` naming a CLI with no row above | Omit `model` and `effort`, so the agent runs on the session model at the session's effort in a fresh context. Say so. |
 | `auto` or `inherit-parent` | Omit `model`. |
 | A role line that is missing | Use the default from `references/skills/setup-pstack.md`. |
 
