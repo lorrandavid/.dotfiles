@@ -5,7 +5,7 @@ worker:  haiku
 builder: sonnet medium
 judge:   opus medium
 peer:    copilot-cli:gpt-6.1-terra max
-# peer fallback: if copilot:gpt-6.1-terra is unavailable or the spawn errors, run a fresh-context pass on the judge model (opus medium) and say so in the reply.
+# peer fallback: if copilot-cli:gpt-6.1-terra is unavailable or the spawn errors, run a fresh-context pass on the judge model (opus medium) and say so in the reply.
 # copilot-cli bindings (replace the three Claude lines and the peer line below when the host is copilot-cli):
 #   worker:  gpt-6-luna medium
 #   builder: gpt-6-luna xhigh

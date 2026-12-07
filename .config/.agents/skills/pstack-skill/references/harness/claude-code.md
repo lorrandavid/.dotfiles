@@ -30,7 +30,12 @@ The same shape works for any other harness: one mapping file per harness under `
 
 ## Models
 
-pstack-skill binds roles in `.agents/pstack-models.md` (see `references/skills/setup-pstack.md`). Claude Code does not load that file by itself, so read it at the start of the session.
+pstack-skill binds roles in a bindings file (see `references/skills/setup-pstack.md`). Claude Code does not load that file by itself, so read it at the start of the session. Look in this order and use the first file that exists:
+
+1. `<project root>/.agents/pstack-models.md`
+2. `<home>/.agents/pstack-models.md`, where `<home>` is the user's home folder (`$HOME`, or `%USERPROFILE%` on Windows).
+
+`Read` and `Glob` do not expand `~`. Give them the absolute path, for example `C:\Users\<user>\.agents\pstack-models.md`, or run `cat ~/.agents/pstack-models.md` in `Bash`. A missing project file is normal: go on to the home file. Only when both are missing, use the defaults and say so.
 
 | Binding value | Claude Code |
 | --- | --- |
