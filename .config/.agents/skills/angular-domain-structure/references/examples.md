@@ -44,14 +44,20 @@ src/app/
 │   │   ├── customer-overview/                # .../overview; shows the comment thread in a @defer block
 │   │   ├── contact-list/                     # .../contacts
 │   │   ├── contact-detail/                   # .../contacts/:contactId
+│   │   │   ├── contact-detail.ts|html|scss
+│   │   │   └── contact-activity-panel.ts|html  # child component that injects ContactStore; only this page uses it
 │   │   ├── contact-edit/                     # .../contacts/:contactId/edit
 │   │   │   ├── contact-edit.routes.ts        # only this page has a routes file: it has its own guard
 │   │   │   ├── contact-edit.ts|html|scss
 │   │   │   ├── contact-edit.spec.ts
 │   │   │   └── contact-edit-guard.ts         # unsaved-changes guard, only this page uses it
 │   │   ├── ui/
-│   │   │   └── contact-card/                 # used by contact list and contact detail
-│   │   │       └── contact-card.ts|html|scss
+│   │   │   ├── contact-card/                 # used by contact list and contact detail
+│   │   │   │   └── contact-card.ts|html|scss
+│   │   │   ├── contact-photo/
+│   │   │   │   ├── contact-photo.ts|html|scss
+│   │   │   │   └── photo-status-overlay.ts   # part of the contact photo: never shows without it
+│   │   │   └── address-picker/               # presentational; only the contact edit page uses it now
 │   │   ├── data-access/
 │   │   │   ├── customer/
 │   │   │   │   ├── customer-store.ts
@@ -132,6 +138,10 @@ A URL can reach a page, so the page never goes in `core/` or `shared/`. Give pag
 | Customer analytics adapter | `features/customers/data-access/analytics/` | The customers domain owns its tag values and actions |
 | Unsaved-changes guard for the contact edit page | `features/customers/contact-edit/` | Only that page uses it |
 | Contact card used on two customer pages | `features/customers/ui/contact-card/` | Presentational, and the customers domain owns it |
+| Address picker that only the contact edit page uses | `features/customers/ui/address-picker/` | Presentational, with its own purpose. One user today does not put it in the page's folder. |
+| Status overlay on the contact photo | `features/customers/ui/contact-photo/`, flat next to `contact-photo.ts` | It is a part of the contact photo widget, and never shows without it |
+| Activity panel that injects `ContactStore`, on the contact detail page only | `features/customers/contact-detail/`, flat next to `contact-detail.ts` | It injects data-access code, so a ui folder cannot hold it. Only one page uses it. |
+| The same activity panel, when a second page needs it | `features/customers/ui/contact-activity-panel/` | Make it presentational: each page reads the store and gives the panel data through inputs |
 | Store that loads a customer | `features/customers/data-access/customer/` | State and HTTP for one resource |
 | `Contact` type used by a ui component | `features/customers/util/customer-model/` | ui folders cannot import data-access folders |
 | Date formatting pipe used by all domains | `shared/ui/date-format/` | No business owner, no app-level setup |
@@ -173,4 +183,46 @@ src/app/features/customers/contact-edit/components/...        ❌ sub-folder to 
 src/app/features/customers/contact-edit/ui/...                ❌ group folder inside a feature folder
 src/app/features/customers/ui/contact-card.ts                 ❌ file directly in a group folder
   -> ui/contact-card/contact-card.ts
+src/app/features/customers/ui/contact-form/address-picker/    ❌ child component in a sub-folder of its parent
+  -> ui/address-picker/
+src/app/features/customers/contact-edit/helpers/              ❌ sub-folder in a purpose folder
+  -> files flat in contact-edit/, or a new util/<purpose>/ folder
+src/app/features/customers/ui/forms/contact-form/             ❌ sub-folder to group a large ui/ folder
+  -> ui/contact-form/; if ui/ has too many folders, propose a domain split
+the contact list page imports contact-detail/contact-activity-panel.ts  ❌ feature -> feature for a shared child
+  -> make it presentational in ui/contact-activity-panel/
 ```
+
+## Migrate a nested structure
+
+Many codebases put folders in the shape of the component tree, with `containers/`, `components/` and `services/` folders at many levels. Each level of the old path becomes a folder next to the others:
+
+| Old folder | New folder |
+|---|---|
+| `containers/<page>/` | `<page>/` (feature) |
+| `components/<widget>/` | `ui/<widget>/` |
+| `.../components/<widget>/components/<child>/` | `ui/<child>/`, next to `ui/<widget>/`. Use [Child components](../SKILL.md#child-components) when the child injects data-access code or is a part of the parent. |
+| `services/<name>.service.ts` with HTTP or state | `data-access/<purpose>/` |
+| `services/<name>.service.ts` with pure logic only | `util/<purpose>/` |
+| `services/<name>.service.ts` with both | Split it: one file in `data-access/<purpose>/`, one in `util/<purpose>/` |
+| `models/`, `interfaces/`, `enums/` | `util/<purpose>/`, named by the purpose, not by the kind of file |
+
+Example. Old path, 10 levels below `features/`:
+
+```
+features/customers/containers/contact-edit/components/contact-form/components/address-picker/services/address-lookup.service.ts
+```
+
+New paths, 4 levels at most:
+
+```
+features/customers/contact-edit/contact-edit.ts                       # the old container
+features/customers/ui/contact-form/contact-form.ts                    # the old contact-form component
+features/customers/ui/address-picker/address-picker.ts                # the old address-picker component
+features/customers/data-access/address-lookup/address-lookup-api.ts   # HTTP part of the old service
+features/customers/util/address-format/address-format.ts              # pure part of the old service
+```
+
+The old smart and presentational split stays: containers become feature folders, and components become ui folders. Only the nesting goes away.
+
+Move old files only when the user asks. Put new files in the new structure at once.

@@ -83,7 +83,7 @@ In this block, `<type>` is `ui`, `data-access` or `util`. `shared/` can contain 
 
 | Type | Contains | Must not contain |
 |---|---|---|
-| feature | One page or one user flow: the routed component, and, when the page needs them, its routes file and the guards that only this page uses | Reusable widgets, HTTP calls |
+| feature | One page or one user flow: the routed component, and, when the page needs them, its routes file, the guards that only this page uses, and the child components that only this page uses and that inject data-access or `core/` code. See [Child components](#child-components). | Reusable widgets, HTTP calls |
 | ui | Presentational components, directives and pipes. They get data through inputs and report actions through outputs. | Services from data-access folders or `core/`, route definitions, HTTP, analytics calls |
 | data-access | HTTP clients, stores and state, adapters to `core/` services (such as a domain analytics adapter), and resolvers that fetch data | Components |
 | util | Pure TypeScript: types, interfaces, enums, constants and pure functions | Angular DI, HTTP, components |
@@ -104,11 +104,28 @@ A domain with no pages is still a business domain when one team owns its rules. 
 
 ## Inside a type folder
 
+Folders do not copy the component tree. A template already shows which component uses which, so the folders do not show it again. A child component never goes in a sub-folder of its parent, even when only that parent uses it.
+
 - A type folder has **one purpose**. A feature folder holds one page or one flow. A ui folder holds one widget, or one small family of widgets that are always used together.
+- A purpose folder has no sub-folders. The deepest path is `features/<domain>/<type>/<purpose>/<file>`. Do not add folders such as `components/`, `services/`, `helpers/` or a folder for a child component.
 - Keep the main entity's files together and flat: the component class, template, styles, spec, and private helpers that only it uses.
 - When a folder starts to hold a second unrelated purpose, split it into a new type folder. Do not add sub-folders to hide the mix.
+- A service that mixes HTTP or state with pure logic goes in two folders: the HTTP and state code in `data-access/<purpose>/`, and the pure logic in `util/<purpose>/`.
 - Put one class in each file.
 - Name files with kebab-case. Before you name a file, find the project's file-name convention. See [file-names.md](references/file-names.md).
+
+### Child components
+
+When a component uses a child component, put the child by the first rule that applies:
+
+1. The child is a part of the parent widget, and never shows without the parent, such as an overlay on a camera view. Put it flat in the parent's folder. The child follows the type rules of that folder: in a ui folder, it cannot inject data-access or `core/` code.
+2. The child is presentational and has its own purpose. Put it in `ui/<purpose>/`, even when only one parent uses it now.
+3. The child injects data-access or `core/` code, and only one page uses it. Put it flat in that page's feature folder. A ui folder cannot hold it, because ui folders cannot import data-access folders or `core/`.
+4. Two or more pages need a child from rule 3. Make the child presentational: move it to `ui/<purpose>/`, and let each page give it data through inputs and get its actions through outputs. Do not import one page's folder from another page.
+
+### When a domain grows
+
+If one group folder of a domain, such as `ui/`, has more than about 15 to 20 folders, the domain probably holds more than one business area. Tell the user, and propose how to split it into two domains. Do not add sub-folders to group the folders.
 
 ## Dependency rules
 
@@ -146,7 +163,7 @@ No lint rule enforces these rules yet. Check them yourself before you finish: re
 1. Can a URL reach X? Then X is a page. Go to step 3.
 2. Does X have no business owner? Use [core/ or shared/?](#core-or-shared) to choose between them.
 3. Which business domain owns X? Put it in `features/<domain>/`. If no domain fits, ask the user before you create a new one.
-4. Pick the type from the table above. Pick a `<purpose>` name that tells what the folder does.
+4. Pick the type from the table above. Pick a `<purpose>` name that tells what the folder does. If X is a component that another component uses, follow [Child components](#child-components).
 5. If a matching type folder already exists and X has the same purpose, add X there. If not, create a new type folder.
 6. If X needs code from another domain, follow [Cross-domain needs](#cross-domain-needs).
 
@@ -227,6 +244,6 @@ Deep URLs do not create deep folders. Each page is one feature folder, and the r
 
 ## References
 
-- [examples.md](references/examples.md): a complete example tree, and correct and incorrect placements.
+- [examples.md](references/examples.md): a complete example tree, correct and incorrect placements, and how to migrate a nested structure.
 - [routing.md](references/routing.md): `routes.ts`, nested URLs, layouts with child routes, and routes mounted from other domains.
 - [file-names.md](references/file-names.md): how to find the file-name convention from the project settings and the Angular version.
