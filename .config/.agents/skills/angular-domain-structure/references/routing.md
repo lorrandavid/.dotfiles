@@ -6,7 +6,8 @@ Routes connect pages. Folders do not follow the URL. A URL with five segments ca
 
 | File | Contains |
 |---|---|
-| `src/app/app.routes.ts` | One lazy `loadChildren` for each domain with pages, and the not-found route. Nothing else. The root layout is in `core/layout/`, and `app.html` renders it. It is not a route. |
+| `src/app/app.routes.ts` | One lazy `loadChildren` for each domain with pages, and the not-found route. Nothing else. The root layout is in `core/layout/`, and `app.html` renders it. It is not a route. When the app has the optional composition layer, such as `products/`, it mounts each product's `routes.ts` and the domains that are not in a product journey. See [composition-layer.md](composition-layer.md). |
+| `products/<product>/routes.ts` | Only in an app with the optional composition layer. The product's journey: it mounts the domains' routes in order, under the product's URLs, and provides the product's policies. It exports `<PRODUCT>_ROUTES`. |
 | `features/<domain>/routes.ts` | The domain's route tree. It connects the domain's feature folders, attaches layouts, and adds domain-level providers and data resolvers. It exports `<DOMAIN>_ROUTES`. A domain with no pages has no `routes.ts`. |
 | `<page>.routes.ts` in a feature folder | Optional. The routes of one page, when the page needs its own route configuration. It exports `<PAGE>_ROUTES`. |
 
