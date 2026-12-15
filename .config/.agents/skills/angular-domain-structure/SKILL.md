@@ -1,6 +1,6 @@
 ---
 name: angular-domain-structure
-description: "Domain-first folder and file structure for Angular CLI workspaces, in three layers: core/ for app-wide infrastructure, features/ for business domains, and shared/ for owner-neutral building blocks, plus an optional composition layer (such as products/) that composes domains into journeys when two or more products, brands or channels reuse the same domains. Code in features/ and shared/ goes in narrow folders of four types: feature (<name>/), ui (ui/<name>/), data-access (data-access/<name>/) and util (util/<name>/). Do not use in an Nx workspace (a workspace with nx.json at its root). USE WHEN creating any new resource (page, component, service, store, guard, resolver, interceptor, pipe, directive, util, layout), deciding where a file belongs, wiring routes or nested URLs, importing across folders, or asked 'where do I put X?' / 'how should this be structured?'."
+description: "Domain-first folder and file structure for Angular CLI workspaces, in three layers: core/ for app-wide infrastructure, features/ for business domains, and shared/ for owner-neutral building blocks, plus an optional composition layer (such as products/) that composes domains into journeys when the app has two or more products, brands or channels. Code in features/ and shared/ goes in narrow folders of four types: feature (<name>/), ui (ui/<name>/), data-access (data-access/<name>/) and util (util/<name>/). Do not use in an Nx workspace (a workspace with nx.json at its root). USE WHEN creating any new resource (page, component, service, store, guard, resolver, interceptor, pipe, directive, util, layout), deciding where a file belongs, wiring routes or nested URLs, importing across folders, or asked 'where do I put X?' / 'how should this be structured?'."
 ---
 
 # Angular domain structure
@@ -279,10 +279,9 @@ export const REGISTER_POLICY = new InjectionToken<RegisterPolicy>('RegisterPolic
 
 Most apps do not need a composition layer. Without it, `app.routes.ts` mounts the domains directly, a domain's `routes.ts` can mount other domains and provide their [policies](#policy-token), and this section does not apply.
 
-Use a composition layer only when both of these are true:
+Use a composition layer when the app has two or more units that each build their own journey from domains, such as products (flights and hotels), brands or sales channels. Use it even when the units share few domains.
 
-- The app has two or more units that each build a journey from domains, such as products (flights and hotels), brands or sales channels.
-- The units reuse the same domains in different journeys: with different URLs, a different order of steps, or different rules.
+Do not make each unit a domain in `features/`, such as `features/flights/`. A unit is a small app inside the app: it uses other domains, and other domains do not use it. In `features/`, it sits next to domains such as `payment` that it uses, and the word "domain" then has two meanings. To test this, think of an app with only the flights product. That app has no `features/flights/` folder: it has `features/flight-search/` and `features/seat-selection/`. Keep the same capability domains when the app has more units, and put the units in the composition layer.
 
 Do not create the layer for an app with one unit, and do not create it in advance. If the layer does not fit the project, keep the three layers.
 

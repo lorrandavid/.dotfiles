@@ -1,6 +1,6 @@
 # Composition layer (optional)
 
-Most apps do not need this layer. Read this file only when the app has two or more units, such as products, brands or sales channels, that reuse the same domains in different journeys. For the rules, see [Composition layer (optional)](../SKILL.md#composition-layer-optional) and [Policy token](../SKILL.md#policy-token).
+Most apps do not need this layer. Read this file only when the app has two or more units, such as products, brands or sales channels, that each build their own journey from domains. For the rules, see [Composition layer (optional)](../SKILL.md#composition-layer-optional) and [Policy token](../SKILL.md#policy-token).
 
 This file uses `products/` as the name of the layer, because the example app sells products. Use the name that the project chose, such as `brands/` or `channels/`.
 
@@ -9,10 +9,11 @@ This file uses `products/` as the name of the layer, because the example app sel
 | The app... | Structure |
 |---|---|
 | Has one product, or no products | No composition layer. `app.routes.ts` mounts the domains. |
-| Has two or more products, but they do not share domains | No composition layer. Each product is a domain in `features/`. |
-| Has two or more products that reuse the same domains in different journeys | Add the layer, such as `products/`. Domains in `features/` hold the capabilities, and each product composes them. |
+| Has two or more products, even when they share few domains | Add the layer, such as `products/`. Domains in `features/` hold the capabilities, with names by goal, and each product composes them. |
 
-Do not add the layer in advance. Add it when the second product needs the domains of the first.
+Do not make each product a domain in `features/`, such as `features/flights/`. A product is a small app inside the app: it uses other domains, such as `payment`, and no domain uses it. Next to those domains in `features/`, the word "domain" has two meanings. In an app with only the flights product, there is no `features/flights/` folder: there are `features/flight-search/` and `features/seat-selection/`. Keep these domains when the app has more products.
+
+Do not add the layer in advance. Add it when the second product arrives.
 
 ## Complete tree: a travel agency with two products
 
@@ -221,6 +222,9 @@ features/products/util/product-policy/ with the rules of every domain           
   -> one policy for each domain, owned by the domain
 RegisterPolicy with showDocumentFields and useCompactLayout                           ❌ screen flags in a policy
   -> the product composes its page
+features/flights/ with flight-search/, seat-selection/ and a journey routes.ts         ❌ a product as a domain
+  -> features/flight-search/, features/seat-selection/, and products/flights/routes.ts
+products/flights/ and features/flights/ in the same app                               ❌ one name with two meanings
 src/app/products/ and src/app/channels/ in the same app                               ❌ an app has one composition layer at most
 products/hotels/guest-registration/guest-registration-api.ts                          ❌ a composed page has no API of its own
   -> a new domain, such as features/guest-registration/, that hotels mounts
