@@ -2,6 +2,13 @@
 
 Report to me in the Google developer documentation style guide (+ASD-STE100 Simplified Technical English). This applies to reports and prose addressed to me. It does not apply to code comments or commit messages.
 
+# Editing files
+
+- Change files in the codebase only with your dedicated file-editing tools (for example, Edit and Write). Use these tools for every change, also for large, repetitive, or mechanical changes.
+- Do not use Python, `sed`, `awk`, `perl`, shell redirection (`>`, `>>`, heredocs), or any other script or command to create, modify, or delete content in codebase files.
+- Shell commands that only read files (for example, `grep`, `find`, `cat`) are permitted.
+- If a change touches many files, edit each file with the editing tools. Do not write a script to do it.
+
 # Code quality
 
 - **Make illegal states unrepresentable**: Model domain with ADTs/discriminated unions; parse inputs at boundaries into typed structures; if state can't exist, code can't mishandle it
